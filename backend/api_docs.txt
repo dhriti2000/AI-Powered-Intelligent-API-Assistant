@@ -1,0 +1,10 @@
+GET /users
+Returns all users
+
+GET /users/{id}
+Returns a specific user
+
+POST /users
+Creates a new user
+
+PUT /users/{id}

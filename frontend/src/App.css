@@ -1,0 +1,113 @@
+import { useState } from "react";
+import axios from "axios";
+
+function App() {
+  const [question, setQuestion] = useState("");
+  const [messages, setMessages] = useState([]);
+
+  const askQuestion = async () => {
+    if (!question.trim()) return;
+
+    const userMessage = {
+      role: "user",
+      text: question
+    };
+
+    setMessages(prev => [...prev, userMessage]);
+
+    try {
+      const response = await axios.post(
+        "http://127.0.0.1:8000/ask",
+        {
+          question: question
+        }
+      );
+
+      const aiMessage = {
+        role: "assistant",
+        text: response.data.answer
+      };
+
+      setMessages(prev => [...prev, aiMessage]);
+
+    } catch (error) {
+
+      setMessages(prev => [
+        ...prev,
+        {
+          role: "assistant",
+          text: "Error connecting backend"
+        }
+      ]);
+    }
+
+    setQuestion("");
+  };
+
+  return (
+    <div style={{
+      maxWidth: "900px",
+      margin: "auto",
+      padding: "20px"
+    }}>
+
+      <h1>AI API Assistant</h1>
+
+      <div style={{
+        height: "500px",
+        overflowY: "auto",
+        border: "1px solid #ccc",
+        padding: "10px",
+        marginBottom: "20px"
+      }}>
+
+        {messages.map((msg, index) => (
+          <div
+            key={index}
+            style={{
+              textAlign:
+                msg.role === "user"
+                  ? "right"
+                  : "left",
+              marginBottom: "15px"
+            }}
+          >
+            <strong>
+              {msg.role === "user"
+                ? "You"
+                : "AI"}
+            </strong>
+
+            <p>{msg.text}</p>
+          </div>
+        ))}
+
+      </div>
+
+      <input
+        value={question}
+        onChange={(e) =>
+          setQuestion(e.target.value)
+        }
+        placeholder="Ask about APIs..."
+        style={{
+          width: "80%",
+          padding: "10px"
+        }}
+      />
+
+      <button
+        onClick={askQuestion}
+        style={{
+          marginLeft: "10px",
+          padding: "10px"
+        }}
+      >
+        Send
+      </button>
+
+    </div>
+  );
+}
+
+export default App;
